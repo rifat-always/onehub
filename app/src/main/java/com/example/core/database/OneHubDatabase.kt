@@ -4,27 +4,39 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
-        CategoryEntity::class,
-        ConnectedAccountEntity::class,
-        EmailCacheEntity::class,
-        NotificationEntity::class,
-        ActivityLogEntity::class
+        ParallelSpaceEntity::class,
+        ClonedAppEntity::class
     ],
-    version = 1,
+    version = 5,
     exportSchema = false
 )
 abstract class OneHubDatabase : RoomDatabase() {
-    abstract fun categoryDao(): CategoryDao
-    abstract fun accountDao(): AccountDao
-    abstract fun emailDao(): EmailDao
-    abstract fun notificationDao(): NotificationDao
-    abstract fun activityLogDao(): ActivityLogDao
+    abstract fun parallelDao(): ParallelDao
 
     companion object {
         private const val DB_NAME = "onehub.db"
+
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE parallel_spaces ADD COLUMN isHidden INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE parallel_spaces ADD COLUMN isLocked INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE parallel_spaces ADD COLUMN focusMuted INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE parallel_spaces ADD COLUMN focusStartHour INTEGER NOT NULL DEFAULT 18")
+                db.execSQL("ALTER TABLE parallel_spaces ADD COLUMN focusEndHour INTEGER NOT NULL DEFAULT 8")
+
+                db.execSQL("ALTER TABLE cloned_apps ADD COLUMN isLocked INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE cloned_apps ADD COLUMN customBadge TEXT")
+                db.execSQL("ALTER TABLE cloned_apps ADD COLUMN customIconPath TEXT")
+                db.execSQL("ALTER TABLE cloned_apps ADD COLUMN desktopMode INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE cloned_apps ADD COLUMN forceDark INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE cloned_apps ADD COLUMN textZoom INTEGER NOT NULL DEFAULT 100")
+            }
+        }
 
         @Volatile
         private var instance: OneHubDatabase? = null
@@ -36,6 +48,7 @@ abstract class OneHubDatabase : RoomDatabase() {
                     OneHubDatabase::class.java,
                     DB_NAME
                 )
+                    .addMigrations(MIGRATION_4_5)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }

@@ -1,11 +1,5 @@
 <resources>
     <string name="app_name">ONEHUB</string>
-    <string name="app_tagline">All Your Accounts. One Place.</string>
-    <string name="nav_home">Home</string>
-    <string name="nav_accounts">Accounts</string>
-    <string name="nav_inbox">Inbox</string>
-    <string name="nav_explore">Explore</string>
-    <string name="nav_settings">Settings</string>
-    <string name="demo_mode_banner">Demo Mode — Sample local data only. Not connected to live provider APIs.</string>
-    <string name="privacy_policy_summary">ONEHUB is local-first. Your account metadata, categories, preferences, and optional demo records stay on this device. No passwords or raw OAuth tokens are stored in plain text or logged.</string>
+    <string name="app_tagline">Dual &amp; Parallel Spaces</string>
+    <string name="privacy_policy_summary">ONEHUB stores your spaces and app shortcuts locally on this device. Each cloned app runs inside its own isolated browser profile session when supported by your device WebView. Google services open safely in your system browser.</string>
 </resources>

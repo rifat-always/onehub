@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -26,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,24 +51,48 @@ fun PinLockScreen(
     mode: PinMode,
     expectedHash: String = "",
     salt: String = "",
+    biometricEnabled: Boolean = false,
+    promptTitle: String = "Unlock ONEHUB",
+    promptSubtitle: String = "Enter your 4-digit PIN to continue.",
     onPinConfirmed: (String) -> Unit,
     onUnlocked: () -> Unit,
     onResetPinLock: () -> Unit = {},
     onCancel: (() -> Unit)? = null
 ) {
+    val context = LocalContext.current
     var entered by remember { mutableStateOf("") }
     var firstEntry by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var showResetDialog by remember { mutableStateOf(false) }
 
+    val canUseBiometric = remember(context, biometricEnabled, mode) {
+        mode == PinMode.UNLOCK && biometricEnabled && BiometricHelper.canAuthenticate(context)
+    }
+
+    fun launchBiometric() {
+        BiometricHelper.authenticate(
+            context = context,
+            title = promptTitle,
+            subtitle = "Use fingerprint or face to unlock",
+            onSuccess = onUnlocked,
+            onError = { msg -> errorMessage = msg }
+        )
+    }
+
+    LaunchedEffect(canUseBiometric) {
+        if (canUseBiometric) {
+            launchBiometric()
+        }
+    }
+
     val title = when {
-        mode == PinMode.UNLOCK -> "Unlock ONEHUB"
+        mode == PinMode.UNLOCK -> promptTitle
         firstEntry == null -> "Create a 4-digit PIN"
         else -> "Confirm your PIN"
     }
     val subtitle = when {
-        mode == PinMode.UNLOCK -> "Enter your local PIN to continue. Biometric prompt requires device enrollment and Phase 2 BiometricPrompt integration."
-        firstEntry == null -> "Stored as a salted SHA-256 hash on this device only."
+        mode == PinMode.UNLOCK -> promptSubtitle
+        firstEntry == null -> "Stored securely as a salted SHA-256 hash on this device."
         else -> "Re-enter the same 4 digits to enable App Lock."
     }
 
@@ -149,7 +174,6 @@ fun PinLockScreen(
                 )
                 Spacer(modifier = Modifier.height(28.dp))
 
-                // PIN indicator dots
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     repeat(4) { index ->
                         val filled = index < entered.length
@@ -174,7 +198,6 @@ fun PinLockScreen(
                 )
             }
 
-            // Keypad
             Column(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -196,22 +219,34 @@ fun PinLockScreen(
                     horizontalArrangement = Arrangement.spacedBy(22.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Biometric placeholder button showing honest unavailable state
                     Surface(
                         onClick = {
-                            errorMessage = "Biometric unlock is unavailable in this Phase 1 build."
+                            if (canUseBiometric) {
+                                launchBiometric()
+                            } else {
+                                errorMessage = if (mode == PinMode.SETUP) {
+                                    "Finish creating your PIN first."
+                                } else {
+                                    "Enable Biometric unlock in Settings."
+                                }
+                            }
                         },
-                        modifier = Modifier.size(68.dp),
+                        modifier = Modifier
+                            .size(68.dp)
+                            .testTag("pin_biometric_button"),
                         shape = CircleShape,
-                        color = OneHubTheme.colors.surface,
-                        border = BorderStroke(1.dp, OneHubTheme.colors.divider)
+                        color = if (canUseBiometric) MaterialTheme.colorScheme.primaryContainer else OneHubTheme.colors.surface,
+                        border = BorderStroke(
+                            1.dp,
+                            if (canUseBiometric) MaterialTheme.colorScheme.primary else OneHubTheme.colors.divider
+                        )
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Rounded.Fingerprint,
-                                contentDescription = "Biometric unavailable",
-                                tint = OneHubTheme.colors.textSecondary,
-                                modifier = Modifier.size(26.dp)
+                                contentDescription = if (canUseBiometric) "Unlock with biometric" else "Biometric unavailable",
+                                tint = if (canUseBiometric) MaterialTheme.colorScheme.primary else OneHubTheme.colors.textSecondary,
+                                modifier = Modifier.size(28.dp)
                             )
                         }
                     }
@@ -240,21 +275,21 @@ fun PinLockScreen(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
-                if (mode == PinMode.UNLOCK) {
+                if (onCancel != null) {
+                    TextButton(onClick = onCancel) {
+                        Text(
+                            text = "Cancel",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = OneHubTheme.colors.textSecondary
+                        )
+                    }
+                } else if (mode == PinMode.UNLOCK) {
                     TextButton(
                         onClick = { showResetDialog = true },
                         modifier = Modifier.testTag("forgot_pin_button")
                     ) {
                         Text(
                             text = "Forgot PIN?",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = OneHubTheme.colors.textSecondary
-                        )
-                    }
-                } else if (onCancel != null) {
-                    TextButton(onClick = onCancel) {
-                        Text(
-                            text = "Cancel",
                             style = MaterialTheme.typography.labelLarge,
                             color = OneHubTheme.colors.textSecondary
                         )

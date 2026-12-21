@@ -3,4 +3,5 @@
     <exclude domain="database" path="onehub.db" />
     <exclude domain="file" path="datastore" />
     <exclude domain="sharedpref" path="onehub_secure_prefs.xml" />
+    <exclude domain="sharedpref" path="onehub_secure_vault.xml" />
 </full-backup-content>

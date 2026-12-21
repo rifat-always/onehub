@@ -40,6 +40,11 @@ enum class ThemeMode(val label: String) {
     DARK("Dark")
 }
 
+enum class HomeLayoutMode {
+    GRID,
+    LIST
+}
+
 enum class AutoLockTimeout(val label: String, val millis: Long) {
     IMMEDIATE("Immediately", 0L),
     ONE_MINUTE("After 1 minute", 60_000L),
@@ -139,7 +144,11 @@ data class UserPreferences(
     val appLockEnabled: Boolean = false,
     val appLockPinHash: String = "",
     val appLockSalt: String = "",
+    val biometricEnabled: Boolean = false,
     val autoLockTimeout: AutoLockTimeout = AutoLockTimeout.IMMEDIATE,
+    val adBlockerEnabled: Boolean = true,
+    val linkGuardEnabled: Boolean = true,
+    val homeLayoutMode: HomeLayoutMode = HomeLayoutMode.GRID,
     val notificationsEnabled: Boolean = true,
     val syncInterval: SyncInterval = SyncInterval.EVERY_4_HOURS,
     val lastGlobalSyncAt: Long? = null
