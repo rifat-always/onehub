@@ -45,7 +45,8 @@ data class ClonedAppEntity(
     val customIconPath: String? = null,
     val desktopMode: Boolean = false,
     val forceDark: Boolean = false,
-    val textZoom: Int = 100
+    val textZoom: Int = 100,
+    val isEphemeralSandbox: Boolean = false
 ) {
     val isInstalledApp: Boolean get() = !packageName.isNullOrBlank()
 }
@@ -154,6 +155,33 @@ interface ParallelDao {
         desktopMode: Boolean,
         forceDark: Boolean,
         textZoom: Int
+    )
+
+    @Query("UPDATE cloned_apps SET isEphemeralSandbox = :ephemeral WHERE id = :id")
+    suspend fun updateClonedAppEphemeral(id: String, ephemeral: Boolean)
+
+    @Query(
+        """
+        UPDATE cloned_apps
+        SET templateId = :templateId,
+            url = :url,
+            profileName = :profileName,
+            packageName = NULL,
+            userSerial = NULL,
+            requiresSystemBrowser = :requiresSystemBrowser,
+            brandColorHex = :brandColorHex,
+            shortCode = :shortCode
+        WHERE id = :id
+        """
+    )
+    suspend fun convertToWebSandbox(
+        id: String,
+        templateId: String,
+        url: String,
+        profileName: String,
+        requiresSystemBrowser: Boolean,
+        brandColorHex: Long,
+        shortCode: String
     )
 
     @Query("UPDATE cloned_apps SET sortOrder = :sortOrder WHERE id = :id")

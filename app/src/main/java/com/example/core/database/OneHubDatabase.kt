@@ -12,7 +12,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ParallelSpaceEntity::class,
         ClonedAppEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class OneHubDatabase : RoomDatabase() {
@@ -38,6 +38,12 @@ abstract class OneHubDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE cloned_apps ADD COLUMN isEphemeralSandbox INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         @Volatile
         private var instance: OneHubDatabase? = null
 
@@ -48,7 +54,7 @@ abstract class OneHubDatabase : RoomDatabase() {
                     OneHubDatabase::class.java,
                     DB_NAME
                 )
-                    .addMigrations(MIGRATION_4_5)
+                    .addMigrations(MIGRATION_4_5, MIGRATION_5_6)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }

@@ -16,27 +16,142 @@ data class AppTemplate(
     val url: String,
     val brandColorHex: Long,
     val category: String,
-    val requiresSystemBrowser: Boolean = false
+    val requiresSystemBrowser: Boolean = false,
+    val packageNames: List<String> = emptyList()
 )
 
 object ParallelCatalog {
     val allTemplates: List<AppTemplate> = listOf(
-        AppTemplate("facebook", "Facebook", "f", "https://m.facebook.com", 0xFF1877F2, "Social"),
-        AppTemplate("instagram", "Instagram", "IG", "https://www.instagram.com", 0xFFD62976, "Social"),
-        AppTemplate("messenger", "Messenger", "M", "https://www.messenger.com", 0xFF0084FF, "Chat"),
-        AppTemplate("whatsapp", "WhatsApp", "WA", "https://web.whatsapp.com", 0xFF25D366, "Chat"),
-        AppTemplate("telegram", "Telegram", "TG", "https://web.telegram.org", 0xFF229ED9, "Chat"),
-        AppTemplate("youtube", "YouTube", "YT", "https://m.youtube.com", 0xFFFF0000, "Video"),
-        AppTemplate("x", "X", "X", "https://x.com", 0xFF1D9BF0, "Social"),
-        AppTemplate("tiktok", "TikTok", "TT", "https://www.tiktok.com", 0xFFFE2C55, "Video"),
-        AppTemplate("reddit", "Reddit", "r/", "https://www.reddit.com", 0xFFFF4500, "Social"),
-        AppTemplate("linkedin", "LinkedIn", "in", "https://www.linkedin.com", 0xFF0A66C2, "Social"),
-        AppTemplate("discord", "Discord", "DC", "https://discord.com/app", 0xFF5865F2, "Chat"),
-        AppTemplate("outlook", "Outlook", "OL", "https://outlook.live.com", 0xFF0078D4, "Mail"),
-        AppTemplate("yahoo", "Yahoo Mail", "Y!", "https://mail.yahoo.com", 0xFF720E9E, "Mail"),
-        AppTemplate("gmail", "Gmail", "GM", "https://mail.google.com", 0xFFEA4335, "Google", requiresSystemBrowser = true),
-        AppTemplate("google", "Google", "G", "https://myaccount.google.com", 0xFF4285F4, "Google", requiresSystemBrowser = true),
-        AppTemplate("drive", "Drive", "Dr", "https://drive.google.com", 0xFF0F9D58, "Google", requiresSystemBrowser = true)
+        AppTemplate(
+            "facebook", "Facebook", "f", "https://m.facebook.com", 0xFF1877F2, "Social",
+            packageNames = listOf("com.facebook.katana", "com.facebook.lite")
+        ),
+        AppTemplate(
+            "instagram", "Instagram", "IG", "https://www.instagram.com", 0xFFD62976, "Social",
+            packageNames = listOf("com.instagram.android", "com.instagram.lite")
+        ),
+        AppTemplate(
+            "messenger", "Messenger", "M", "https://www.messenger.com", 0xFF0084FF, "Chat",
+            packageNames = listOf("com.facebook.orca", "com.facebook.mlite")
+        ),
+        AppTemplate(
+            "whatsapp", "WhatsApp", "WA", "https://web.whatsapp.com", 0xFF25D366, "Chat",
+            packageNames = listOf("com.whatsapp", "com.whatsapp.w4b")
+        ),
+        AppTemplate(
+            "telegram", "Telegram", "TG", "https://web.telegram.org", 0xFF229ED9, "Chat",
+            packageNames = listOf("org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram")
+        ),
+        AppTemplate(
+            "youtube", "YouTube", "YT", "https://m.youtube.com", 0xFFFF0000, "Video",
+            packageNames = listOf("com.google.android.youtube")
+        ),
+        AppTemplate(
+            "x", "X", "X", "https://x.com", 0xFF1D9BF0, "Social",
+            packageNames = listOf("com.twitter.android")
+        ),
+        AppTemplate(
+            "tiktok", "TikTok", "TT", "https://www.tiktok.com", 0xFFFE2C55, "Video",
+            packageNames = listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill")
+        ),
+        AppTemplate(
+            "snapchat", "Snapchat", "SC", "https://web.snapchat.com", 0xFFF5C400, "Social",
+            packageNames = listOf("com.snapchat.android")
+        ),
+        AppTemplate(
+            "threads", "Threads", "@", "https://www.threads.net", 0xFF111827, "Social",
+            packageNames = listOf("com.instagram.barcelona")
+        ),
+        AppTemplate(
+            "reddit", "Reddit", "r/", "https://www.reddit.com", 0xFFFF4500, "Social",
+            packageNames = listOf("com.reddit.frontpage")
+        ),
+        AppTemplate(
+            "linkedin", "LinkedIn", "in", "https://www.linkedin.com", 0xFF0A66C2, "Social",
+            packageNames = listOf("com.linkedin.android")
+        ),
+        AppTemplate(
+            "discord", "Discord", "DC", "https://discord.com/app", 0xFF5865F2, "Chat",
+            packageNames = listOf("com.discord")
+        ),
+        AppTemplate(
+            "pinterest", "Pinterest", "P", "https://www.pinterest.com", 0xFFE60023, "Social",
+            packageNames = listOf("com.pinterest")
+        ),
+        AppTemplate(
+            "spotify", "Spotify", "SP", "https://open.spotify.com", 0xFF1DB954, "Media",
+            packageNames = listOf("com.spotify.music")
+        ),
+        AppTemplate(
+            "twitch", "Twitch", "TW", "https://m.twitch.tv", 0xFF9146FF, "Video",
+            packageNames = listOf("tv.twitch.android.app")
+        ),
+        AppTemplate(
+            "outlook", "Outlook", "OL", "https://outlook.live.com", 0xFF0078D4, "Mail",
+            packageNames = listOf("com.microsoft.office.outlook")
+        ),
+        AppTemplate(
+            "yahoo", "Yahoo Mail", "Y!", "https://mail.yahoo.com", 0xFF720E9E, "Mail",
+            packageNames = listOf("com.yahoo.mobile.client.android.mail")
+        ),
+        AppTemplate(
+            "slack", "Slack", "SL", "https://app.slack.com", 0xFF4A154B, "Work",
+            packageNames = listOf("com.Slack")
+        ),
+        AppTemplate(
+            "teams", "Teams", "TM", "https://teams.microsoft.com", 0xFF6264A7, "Work",
+            packageNames = listOf("com.microsoft.teams")
+        ),
+        AppTemplate(
+            "github", "GitHub", "GH", "https://github.com", 0xFF24292E, "Work",
+            packageNames = listOf("com.github.android")
+        ),
+        AppTemplate(
+            "notion", "Notion", "N", "https://www.notion.so", 0xFF191919, "Work",
+            packageNames = listOf("notion.id")
+        ),
+        AppTemplate(
+            "chatgpt", "ChatGPT", "AI", "https://chatgpt.com", 0xFF10A37F, "Work",
+            packageNames = listOf("com.openai.chatgpt")
+        ),
+        AppTemplate(
+            "amazon", "Amazon", "a", "https://www.amazon.com", 0xFFFF9900, "Shop",
+            packageNames = listOf("com.amazon.mShop.android.shopping")
+        ),
+        AppTemplate(
+            "aliexpress", "AliExpress", "AE", "https://m.aliexpress.com", 0xFFE62E04, "Shop",
+            packageNames = listOf("com.alibaba.aliexpresshd")
+        ),
+        AppTemplate(
+            "daraz", "Daraz", "DZ", "https://www.daraz.com.bd", 0xFFF85606, "Shop",
+            packageNames = listOf("com.daraz.android")
+        ),
+        AppTemplate(
+            "ebay", "eBay", "eB", "https://www.ebay.com", 0xFF0064D2, "Shop",
+            packageNames = listOf("com.ebay.mobile")
+        ),
+        AppTemplate(
+            "paypal", "PayPal", "PP", "https://www.paypal.com", 0xFF003087, "Finance",
+            packageNames = listOf("com.paypal.android.p2pmobile")
+        ),
+        AppTemplate(
+            "canva", "Canva", "CV", "https://www.canva.com", 0xFF00C4CC, "Work",
+            packageNames = listOf("com.canva.editor")
+        ),
+        AppTemplate(
+            "gmail", "Gmail", "GM", "https://mail.google.com", 0xFFEA4335, "Google",
+            requiresSystemBrowser = true,
+            packageNames = listOf("com.google.android.gm")
+        ),
+        AppTemplate(
+            "google", "Google", "G", "https://myaccount.google.com", 0xFF4285F4, "Google",
+            requiresSystemBrowser = true
+        ),
+        AppTemplate(
+            "drive", "Drive", "Dr", "https://drive.google.com", 0xFF0F9D58, "Google",
+            requiresSystemBrowser = true,
+            packageNames = listOf("com.google.android.apps.docs")
+        )
     )
 
     val spaceColors: List<Long> = listOf(
@@ -49,21 +164,27 @@ object ParallelCatalog {
     )
 
     fun byId(id: String): AppTemplate? = allTemplates.firstOrNull { it.id == id }
+
+    /**
+     * Maps an installed Android package name to a matching isolated web sandbox template,
+     * allowing users to launch a 100% fresh sandboxed account instead of opening the main app.
+     */
+    fun findByPackageName(packageName: String?): AppTemplate? {
+        if (packageName.isNullOrBlank()) return null
+        val lower = packageName.lowercase(Locale.ROOT)
+        return allTemplates.firstOrNull { template ->
+            !template.requiresSystemBrowser &&
+                template.packageNames.any { it.lowercase(Locale.ROOT) == lower }
+        }
+    }
 }
 
 object ParallelEngine {
     @Volatile
     private var cachedMultiProfileSupported: Boolean? = null
 
-    /**
-     * Returns cached multi-profile support without initializing Chromium/WebView.
-     */
     fun peekMultiProfileSupported(): Boolean? = cachedMultiProfileSupported
 
-    /**
-     * Checks if the device's Android System WebView supports true isolated multi-profiles.
-     * Call only when a WebView session is opening so app launch stays fast and quiet.
-     */
     fun isMultiProfileSupported(): Boolean {
         cachedMultiProfileSupported?.let { return it }
         val supported = runCatching {
@@ -73,10 +194,6 @@ object ParallelEngine {
         return supported
     }
 
-    /**
-     * Binds an isolated Chromium profile (separate cookies, storage, cache) to a WebView
-     * BEFORE calling loadUrl(). Returns true if true multi-profile isolation succeeded.
-     */
     fun bindIsolatedProfile(webView: WebView, profileName: String): Boolean {
         if (!isMultiProfileSupported()) return false
         return runCatching {
@@ -87,9 +204,6 @@ object ParallelEngine {
         }.getOrDefault(false)
     }
 
-    /**
-     * Flushes cookies for the active isolated profile so logins persist across restarts.
-     */
     fun flushProfileCookies(profileName: String) {
         runCatching {
             if (isMultiProfileSupported()) {
@@ -102,9 +216,6 @@ object ParallelEngine {
         }
     }
 
-    /**
-     * Deletes cookies, web storage, and cache for one specific cloned app session.
-     */
     fun clearProfileSession(profileName: String, webView: WebView? = null) {
         val safeName = buildSafeProfileName(profileName)
         runCatching {
@@ -129,9 +240,6 @@ object ParallelEngine {
         }
     }
 
-    /**
-     * Deletes an isolated WebView profile when a user removes a cloned app.
-     */
     fun deleteProfile(profileName: String) {
         clearProfileSession(profileName, null)
         runCatching {
@@ -144,9 +252,6 @@ object ParallelEngine {
         }
     }
 
-    /**
-     * Wipes all cloned profile sessions across the app.
-     */
     fun clearAllSessions(profileNames: List<String>) {
         profileNames.distinct().forEach { clearProfileSession(it, null) }
         runCatching {
@@ -161,8 +266,6 @@ object ParallelEngine {
         val scheme = runCatching { Uri.parse(url).scheme?.lowercase(Locale.ROOT) }.getOrNull()
         return scheme == "https" || scheme == "http"
     }
-
-    // Pure-Kotlin helpers (unit-testable on JVM without Robolectric)
 
     fun isGoogleAuthUrl(url: String?): Boolean {
         if (url.isNullOrBlank()) return false

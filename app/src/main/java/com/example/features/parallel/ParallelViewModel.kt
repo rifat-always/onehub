@@ -454,6 +454,33 @@ class ParallelViewModel(
         }
     }
 
+    fun setAppEphemeralSandbox(app: ClonedAppEntity, ephemeral: Boolean) {
+        viewModelScope.launch {
+            parallelDao.updateClonedAppEphemeral(app.id, ephemeral)
+            notify(
+                if (ephemeral) "${app.name}: Fresh sandbox on every open"
+                else "${app.name}: Keeps login session saved"
+            )
+        }
+    }
+
+    fun convertShortcutToWebSandbox(app: ClonedAppEntity) {
+        val template = ParallelCatalog.findByPackageName(app.packageName) ?: return
+        viewModelScope.launch {
+            val freshProfile = ParallelEngine.buildSafeProfileName("${template.id}_${app.id.take(12)}")
+            parallelDao.convertToWebSandbox(
+                id = app.id,
+                templateId = template.id,
+                url = template.url,
+                profileName = freshProfile,
+                requiresSystemBrowser = template.requiresSystemBrowser,
+                brandColorHex = template.brandColorHex,
+                shortCode = template.shortCode
+            )
+            notify("${app.name} now opens in a fresh isolated sandbox!")
+        }
+    }
+
     fun moveAppInVisibleList(appId: String, delta: Int) {
         viewModelScope.launch {
             val currentList = uiState.value.visibleApps.toMutableList()

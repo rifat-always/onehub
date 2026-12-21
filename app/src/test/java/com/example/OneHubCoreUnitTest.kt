@@ -145,4 +145,15 @@ class OneHubCoreUnitTest {
             pack.templateIds.forEach { id -> assertNotNull(ParallelCatalog.byId(id)) }
         }
     }
+
+    @Test
+    fun parallelCatalog_mapsAndroidPackagesToFreshSandboxesAndSkipsGoogle() {
+        assertEquals("facebook", ParallelCatalog.findByPackageName("com.facebook.katana")?.id)
+        assertEquals("instagram", ParallelCatalog.findByPackageName("com.instagram.android")?.id)
+        assertEquals("whatsapp", ParallelCatalog.findByPackageName("com.whatsapp")?.id)
+        assertEquals("tiktok", ParallelCatalog.findByPackageName("com.zhiliaoapp.musically")?.id)
+        assertEquals("snapchat", ParallelCatalog.findByPackageName("com.snapchat.android")?.id)
+        assertEquals(null, ParallelCatalog.findByPackageName("com.google.android.gm"))
+        assertEquals(null, ParallelCatalog.findByPackageName("com.unknown.randomgame"))
+    }
 }

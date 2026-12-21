@@ -325,6 +325,11 @@ private fun OneHubParallelRoot(
                                         else "Launcher does not support pinned shortcuts"
                                     )
                                 },
+                                onConvertToSandbox = { app -> viewModel.convertShortcutToWebSandbox(app) },
+                                onToggleEphemeral = { app ->
+                                    viewModel.setAppEphemeralSandbox(app, !app.isEphemeralSandbox)
+                                },
+                                onClearAllSessions = { viewModel.clearAllSessions() },
                                 onMoveApp = { id, delta -> viewModel.moveAppInVisibleList(id, delta) },
                                 onToggleLayoutMode = {
                                     val next = if (uiState.preferences.homeLayoutMode == HomeLayoutMode.GRID) {
@@ -354,6 +359,9 @@ private fun OneHubParallelRoot(
                                     adBlockerEnabled = uiState.preferences.adBlockerEnabled,
                                     linkGuardEnabled = uiState.preferences.linkGuardEnabled,
                                     onToggleAdBlocker = { viewModel.setAdBlockerEnabled(it) },
+                                    onToggleEphemeral = { enabled ->
+                                        viewModel.setAppEphemeralSandbox(currentApp, enabled)
+                                    },
                                     onUpdateWebPrefs = { desktop, dark, zoom ->
                                         viewModel.updateAppWebPrefs(currentApp.id, desktop, dark, zoom)
                                     },

@@ -24,11 +24,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.WorkOutline
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -115,12 +117,13 @@ fun AddCloneSheet(
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Web Apps, 1 = Phone Apps, 2 = Custom URL
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Sandbox Apps, 1 = Phone Apps, 2 = Custom URL
     var search by remember { mutableStateOf("") }
     var targetSpaceId by remember { mutableStateOf(defaultSpaceId ?: spaces.firstOrNull()?.id) }
     var customName by remember { mutableStateOf("") }
     var customUrl by remember { mutableStateOf("") }
     var customColor by remember { mutableLongStateOf(ParallelCatalog.spaceColors.first()) }
+    var pendingSandboxChoice by remember { mutableStateOf<Pair<InstalledAppItem, AppTemplate>?>(null) }
 
     val installedApps by produceState<List<InstalledAppItem>?>(initialValue = null, selectedTab) {
         if (selectedTab == 1 && value == null) {
@@ -159,7 +162,7 @@ fun AddCloneSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Add to space",
+                text = "Add fresh sandbox app",
                 style = MaterialTheme.typography.titleLarge,
                 color = OneHubTheme.colors.textMain
             )
@@ -172,7 +175,7 @@ fun AddCloneSheet(
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0; search = "" },
-                    text = { Text("Web Apps", maxLines = 1) },
+                    text = { Text("Sandbox Apps", maxLines = 1) },
                     modifier = Modifier.testTag("add_tab_web")
                 )
                 Tab(
@@ -209,7 +212,7 @@ fun AddCloneSheet(
                     OutlinedTextField(
                         value = search,
                         onValueChange = { search = it },
-                        placeholder = { Text("Search Facebook, WhatsApp, X...") },
+                        placeholder = { Text("Search Facebook, WhatsApp, Snapchat...") },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -251,17 +254,24 @@ fun AddCloneSheet(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                                if (template.requiresSystemBrowser) {
+                                    Text(
+                                        text = "Browser",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                        color = OneHubTheme.colors.textSecondary,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
                 }
 
                 1 -> {
-                    // Honest note about Android's real sandbox (Work Profile) vs shortcuts
                     Surface(
                         shape = OneHubCorners.smallControl,
-                        color = OneHubTheme.colors.infoContainer,
-                        border = BorderStroke(1.dp, OneHubTheme.colors.info.copy(alpha = 0.25f)),
+                        color = OneHubTheme.colors.successContainer,
+                        border = BorderStroke(1.dp, OneHubTheme.colors.success.copy(alpha = 0.25f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -270,19 +280,19 @@ fun AddCloneSheet(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Info,
+                                imageVector = Icons.Rounded.VerifiedUser,
                                 contentDescription = null,
-                                tint = OneHubTheme.colors.info,
+                                tint = OneHubTheme.colors.success,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Adds native app shortcuts to your space. For a true second copy of native apps, Android uses Work Profile / Dual Apps.",
+                                text = "Apps marked Sandbox open completely fresh inside ONEHUB. Native-only apps need Android Work Profile for a 2nd OS copy.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = OneHubTheme.colors.textMain,
                                 modifier = Modifier.weight(1f)
                             )
                             TextButton(onClick = { InstalledAppsHelper.openSystemDualOrWorkSettings(context) }) {
-                                Text("Setup", style = MaterialTheme.typography.labelSmall)
+                                Text("OS Setup", style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -336,12 +346,22 @@ fun AddCloneSheet(
                                 items = filteredInstalled,
                                 key = { "${it.packageName}_${it.userSerial ?: 0L}" }
                             ) { appItem ->
+                                val sandboxMatch = remember(appItem.packageName, appItem.isWorkProfile) {
+                                    if (appItem.isWorkProfile) null
+                                    else ParallelCatalog.findByPackageName(appItem.packageName)
+                                }
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(OneHubCorners.smallControl)
                                         .background(OneHubTheme.colors.surface)
-                                        .clickable { onSelectInstalledApp(appItem, targetSpaceId) }
+                                        .clickable {
+                                            if (sandboxMatch != null) {
+                                                pendingSandboxChoice = appItem to sandboxMatch
+                                            } else {
+                                                onSelectInstalledApp(appItem, targetSpaceId)
+                                            }
+                                        }
                                         .padding(horizontal = 10.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -365,28 +385,30 @@ fun AddCloneSheet(
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
-                                            if (appItem.isWorkProfile) {
-                                                Surface(
-                                                    shape = OneHubCorners.pill,
-                                                    color = OneHubTheme.colors.successContainer
-                                                ) {
-                                                    Row(
-                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                        verticalAlignment = Alignment.CenterVertically,
-                                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = Icons.Rounded.WorkOutline,
-                                                            contentDescription = null,
-                                                            tint = OneHubTheme.colors.success,
-                                                            modifier = Modifier.size(11.dp)
-                                                        )
-                                                        Text(
-                                                            text = "Work",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = OneHubTheme.colors.success
-                                                        )
-                                                    }
+                                            when {
+                                                appItem.isWorkProfile -> {
+                                                    StatusMiniPill(
+                                                        label = "Work",
+                                                        bg = OneHubTheme.colors.successContainer,
+                                                        fg = OneHubTheme.colors.success,
+                                                        icon = Icons.Rounded.WorkOutline
+                                                    )
+                                                }
+                                                sandboxMatch != null -> {
+                                                    StatusMiniPill(
+                                                        label = "Sandbox",
+                                                        bg = OneHubTheme.colors.successContainer,
+                                                        fg = OneHubTheme.colors.success,
+                                                        icon = Icons.Rounded.VerifiedUser
+                                                    )
+                                                }
+                                                else -> {
+                                                    StatusMiniPill(
+                                                        label = "Shortcut",
+                                                        bg = OneHubTheme.colors.background,
+                                                        fg = OneHubTheme.colors.textSecondary,
+                                                        icon = Icons.AutoMirrored.Rounded.OpenInNew
+                                                    )
                                                 }
                                             }
                                         }
@@ -449,7 +471,7 @@ fun AddCloneSheet(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Add to space",
+                            text = "Add fresh sandbox",
                             color = MaterialTheme.colorScheme.onPrimary,
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                             textAlign = TextAlign.Center,
@@ -458,6 +480,60 @@ fun AddCloneSheet(
                     }
                 }
             }
+        }
+    }
+
+    pendingSandboxChoice?.let { (installed, template) ->
+        AlertDialog(
+            onDismissRequest = { pendingSandboxChoice = null },
+            shape = OneHubCorners.sheetDialog,
+            containerColor = OneHubTheme.colors.elevatedSurface,
+            title = { Text("How should ${installed.label} open?") },
+            text = {
+                Text(
+                    "Recommended: Add as a Fresh Sandbox Clone so it opens completely separate inside ONEHUB with fresh cookies & login (doesn't touch your main app).",
+                    color = OneHubTheme.colors.textSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingSandboxChoice = null
+                        onSelectTemplate(template, targetSpaceId)
+                    }
+                ) {
+                    Text("Fresh Sandbox", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        pendingSandboxChoice = null
+                        onSelectInstalledApp(installed, targetSpaceId)
+                    }
+                ) {
+                    Text("Main App Shortcut")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun StatusMiniPill(
+    label: String,
+    bg: Color,
+    fg: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector
+) {
+    Surface(shape = OneHubCorners.pill, color = bg) {
+        Row(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Icon(imageVector = icon, contentDescription = null, tint = fg, modifier = Modifier.size(11.dp))
+            Text(text = label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), color = fg)
         }
     }
 }

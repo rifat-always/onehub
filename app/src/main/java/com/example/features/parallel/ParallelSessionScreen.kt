@@ -104,6 +104,7 @@ fun ParallelSessionScreen(
     adBlockerEnabled: Boolean,
     linkGuardEnabled: Boolean,
     onToggleAdBlocker: (Boolean) -> Unit,
+    onToggleEphemeral: (Boolean) -> Unit,
     onUpdateWebPrefs: (desktopMode: Boolean, forceDark: Boolean, textZoom: Int) -> Unit,
     onSwitchApp: (ClonedAppEntity) -> Unit,
     onExit: () -> Unit,
@@ -124,6 +125,7 @@ fun ParallelSessionScreen(
     var desktopMode by remember(app.id) { mutableStateOf(app.desktopMode) }
     var forceDark by remember(app.id) { mutableStateOf(app.forceDark) }
     var textZoom by remember(app.id) { mutableIntStateOf(app.textZoom) }
+    var ephemeralSandbox by remember(app.id) { mutableStateOf(app.isEphemeralSandbox) }
     var defaultUserAgent by remember(app.id) { mutableStateOf("") }
 
     // Session focus timer (in remaining seconds)
@@ -173,7 +175,11 @@ fun ParallelSessionScreen(
 
     DisposableEffect(app.id) {
         onDispose {
-            ParallelEngine.flushProfileCookies(app.profileName)
+            if (ephemeralSandbox) {
+                ParallelEngine.clearProfileSession(app.profileName, webViewRef)
+            } else {
+                ParallelEngine.flushProfileCookies(app.profileName)
+            }
             webViewRef?.destroy()
             webViewRef = null
         }
@@ -257,7 +263,8 @@ fun ParallelSessionScreen(
                             Text(
                                 text = buildString {
                                     append(spaceName)
-                                    if (isIsolated) append(" • Isolated")
+                                    if (ephemeralSandbox) append(" • Fresh Sandbox")
+                                    else if (isIsolated) append(" • Sandbox")
                                     if (desktopMode) append(" • PC")
                                     if (blockedCount > 0 && adBlockerEnabled) append(" • ${blockedCount}×")
                                 },
@@ -531,6 +538,7 @@ fun ParallelSessionScreen(
             forceDark = forceDark,
             textZoom = textZoom,
             adBlockerEnabled = adBlockerEnabled,
+            ephemeralSandbox = ephemeralSandbox,
             blockedCount = blockedCount,
             timerRemainingSec = timerRemainingSec,
             onToggleDesktop = { enabled ->
@@ -555,6 +563,10 @@ fun ParallelSessionScreen(
                 webViewRef?.settings?.textZoom = zoom
             },
             onToggleAdBlocker = { onToggleAdBlocker(it) },
+            onToggleEphemeral = { enabled ->
+                ephemeralSandbox = enabled
+                onToggleEphemeral(enabled)
+            },
             onSelectTimerMinutes = { minutes ->
                 timerExpiredBanner = false
                 timerRemainingSec = minutes * 60
@@ -666,12 +678,14 @@ private fun SessionControlsSheet(
     forceDark: Boolean,
     textZoom: Int,
     adBlockerEnabled: Boolean,
+    ephemeralSandbox: Boolean,
     blockedCount: Int,
     timerRemainingSec: Int,
     onToggleDesktop: (Boolean) -> Unit,
     onToggleForceDark: (Boolean) -> Unit,
     onZoomChange: (Int) -> Unit,
     onToggleAdBlocker: (Boolean) -> Unit,
+    onToggleEphemeral: (Boolean) -> Unit,
     onSelectTimerMinutes: (Int) -> Unit,
     onOpenExternal: () -> Unit,
     onClearSession: () -> Unit,
@@ -717,6 +731,13 @@ private fun SessionControlsSheet(
                 subtitle = if (adBlockerEnabled) "$blockedCount blocked in this session" else "Paused",
                 checked = adBlockerEnabled,
                 onCheckedChange = onToggleAdBlocker
+            )
+            ControlSwitchRow(
+                icon = Icons.Rounded.DeleteOutline,
+                title = "Fresh sandbox on exit",
+                subtitle = "Auto-wipe cookies & cache when closing",
+                checked = ephemeralSandbox,
+                onCheckedChange = onToggleEphemeral
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

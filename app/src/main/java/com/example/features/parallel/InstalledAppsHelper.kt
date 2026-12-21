@@ -154,6 +154,24 @@ object InstalledAppsHelper {
         }.getOrDefault(false)
     }
 
+    fun hasWorkProfile(context: Context): Boolean {
+        return runCatching {
+            val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+            val myHandle = Process.myUserHandle()
+            launcherApps?.profiles?.any { it != myHandle } == true
+        }.getOrDefault(false)
+    }
+
+    fun openPlayStore(context: Context): Boolean {
+        return runCatching {
+            val intent = context.packageManager.getLaunchIntentForPackage("com.android.vending")
+                ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store"))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            true
+        }.getOrDefault(false)
+    }
+
     fun openSystemDualOrWorkSettings(context: Context): Boolean {
         val candidates = listOf(
             Intent("android.settings.MANAGED_PROFILE_SETTINGS"),

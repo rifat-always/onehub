@@ -383,10 +383,11 @@ fun BentoAppCard(
                 } else {
                     Text(
                         text = when {
-                            app.isInstalledApp && app.userSerial != null -> "Work"
-                            app.isInstalledApp -> "Phone App"
+                            app.isInstalledApp && app.userSerial != null -> "Work Sandbox"
+                            app.isInstalledApp -> "Shortcut"
                             app.requiresSystemBrowser -> "External"
-                            else -> "Isolated"
+                            app.isEphemeralSandbox -> "Fresh Exit"
+                            else -> "Sandbox"
                         },
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                         color = if (!app.isInstalledApp && !app.requiresSystemBrowser) {
@@ -587,11 +588,16 @@ fun CloneOptionsSheet(
     onCloneAgain: () -> Unit,
     onCustomize: () -> Unit,
     onPinShortcut: () -> Unit,
+    onConvertToSandbox: () -> Unit,
+    onToggleEphemeral: () -> Unit,
     onClearSession: () -> Unit,
     onRemove: () -> Unit
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val canConvertToSandbox = app.isInstalledApp &&
+        app.userSerial == null &&
+        ParallelCatalog.findByPackageName(app.packageName) != null
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -626,6 +632,14 @@ fun CloneOptionsSheet(
                 }
             }
             OptionRow(Icons.AutoMirrored.Rounded.OpenInNew, "Open", onClick = onOpen)
+            if (canConvertToSandbox) {
+                OptionRow(
+                    icon = Icons.Rounded.ContentCopy,
+                    label = "Switch to Fresh Web Sandbox",
+                    tint = OneHubTheme.colors.success,
+                    onClick = onConvertToSandbox
+                )
+            }
             OptionRow(Icons.Rounded.Palette, "Customize icon, color, badge & lock", onClick = onCustomize)
             OptionRow(Icons.Rounded.PushPin, "Pin to phone home screen", onClick = onPinShortcut)
             if (app.isInstalledApp) {
@@ -641,6 +655,11 @@ fun CloneOptionsSheet(
                 OptionRow(Icons.Rounded.ContentCopy, "Clone again (add duplicate)", onClick = onCloneAgain)
             }
             if (!app.requiresSystemBrowser && !app.isInstalledApp) {
+                OptionRow(
+                    icon = Icons.Rounded.LockReset,
+                    label = if (app.isEphemeralSandbox) "Keep login saved (turn off Fresh Exit)" else "Fresh sandbox on every exit",
+                    onClick = onToggleEphemeral
+                )
                 OptionRow(Icons.Rounded.LockReset, "Clear login session", onClick = onClearSession)
             }
             OptionRow(

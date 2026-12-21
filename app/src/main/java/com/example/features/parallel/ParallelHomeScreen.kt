@@ -113,6 +113,9 @@ fun ParallelHomeScreen(
         isLocked: Boolean
     ) -> Unit,
     onPinShortcut: (ClonedAppEntity) -> Unit,
+    onConvertToSandbox: (ClonedAppEntity) -> Unit,
+    onToggleEphemeral: (ClonedAppEntity) -> Unit,
+    onClearAllSessions: () -> Unit,
     onMoveApp: (appId: String, delta: Int) -> Unit,
     onToggleLayoutMode: () -> Unit,
     onClearAppSession: (ClonedAppEntity) -> Unit,
@@ -122,6 +125,7 @@ fun ParallelHomeScreen(
 ) {
     var showAddAppSheet by remember { mutableStateOf(false) }
     var showAddSpaceSheet by remember { mutableStateOf(false) }
+    var showSandboxSheet by remember { mutableStateOf(false) }
     var activeOptionsApp by remember { mutableStateOf<ClonedAppEntity?>(null) }
     var editTargetApp by remember { mutableStateOf<ClonedAppEntity?>(null) }
     var manageTargetSpace by remember { mutableStateOf<ParallelSpaceEntity?>(null) }
@@ -171,6 +175,7 @@ fun ParallelHomeScreen(
                 accentColor = heroAccent,
                 onVaultClick = onToggleVault,
                 onFocusToggle = { selectedSpace?.let(onToggleSpaceFocusMute) },
+                onSandboxInfoClick = { showSandboxSheet = true },
                 onAddSpaceClick = { showAddSpaceSheet = true },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -426,6 +431,14 @@ fun ParallelHomeScreen(
                 activeOptionsApp = null
                 onPinShortcut(app)
             },
+            onConvertToSandbox = {
+                activeOptionsApp = null
+                onConvertToSandbox(app)
+            },
+            onToggleEphemeral = {
+                activeOptionsApp = null
+                onToggleEphemeral(app)
+            },
             onClearSession = {
                 activeOptionsApp = null
                 onClearAppSession(app)
@@ -470,6 +483,13 @@ fun ParallelHomeScreen(
             }
         )
     }
+    if (showSandboxSheet) {
+        SandboxInspectorSheet(
+            uiState = uiState,
+            onResetAllSandboxes = onClearAllSessions,
+            onDismiss = { showSandboxSheet = false }
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -485,6 +505,7 @@ private fun SpaceHeroCard(
     accentColor: Color,
     onVaultClick: () -> Unit,
     onFocusToggle: () -> Unit,
+    onSandboxInfoClick: () -> Unit,
     onAddSpaceClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -630,9 +651,11 @@ private fun SpaceHeroCard(
                             }
                         } else {
                             Surface(
+                                onClick = onSandboxInfoClick,
                                 shape = OneHubCorners.pill,
                                 color = Color.Black.copy(alpha = 0.42f),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+                                modifier = Modifier.testTag("hero_sandbox_pill")
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -646,7 +669,7 @@ private fun SpaceHeroCard(
                                             .background(if (isIsolated) Color(0xFF34D399) else Color(0xFFFBBF24))
                                     )
                                     Text(
-                                        text = if (isIsolated) "ISOLATED" else "DUAL",
+                                        text = if (isIsolated) "SANDBOX" else "DUAL",
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontWeight = FontWeight.Bold,
                                             letterSpacing = 0.8.sp
