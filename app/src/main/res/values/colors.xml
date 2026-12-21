@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="onehub_bg_dark">#FF0B1020</color>
+    <color name="onehub_bg_light">#FFF6F7FB</color>
+    <color name="onehub_primary">#FF405BC5</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer hub ring (inside 66dp safe zone: center 54,54 radius 24) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:pathData="M54,30 A24,24 0 1,1 53.99,30 Z" />
+    <!-- Central hub core -->
+    <path
+        android:fillColor="#FF8EA7FF"
+        android:pathData="M54,44 A10,10 0 1,1 53.99,44 Z" />
+    <!-- Orbiting satellite nodes representing connected accounts -->
+    <path
+        android:fillColor="#FF75C8E8"
+        android:pathData="M78,54 A5.5,5.5 0 1,1 77.99,54 Z" />
+    <path
+        android:fillColor="#FFB6A0FF"
+        android:pathData="M30,54 A5.5,5.5 0 1,1 29.99,54 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,78 A5.5,5.5 0 1,1 53.99,78 Z" />
+</vector>

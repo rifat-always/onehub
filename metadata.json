@@ -1,0 +1,6 @@
+{
+  "name": "ONEHUB",
+  "description": "All Your Accounts. One Place. A privacy-first unified personal account hub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
